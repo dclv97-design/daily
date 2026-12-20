@@ -543,3 +543,14 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.025em; }
 .launch-head { display: flex; align-items: center; gap: 10px; }
 .launch-head h1 { flex: 1; }
 .launch-head .update-btn { --accent: var(--stock); --accent-soft: var(--stock-soft); }
+
+/* 같이 먹은 사람: 길게 눌러 삭제 */
+.people-pills .pill { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.pill-wrap { position: relative; display: inline-flex; }
+.people-pills.editing .pill-wrap:not(:has(.pill-del)) { opacity: .5; }
+.people-pills.editing .pill { animation: pill-wiggle .28s ease-in-out infinite alternate; }
+.pill-del { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--surface); background: var(--up); color: #fff; font-size: 15px; font-weight: 700; line-height: 14px; padding: 0; display: grid; place-items: center; cursor: pointer; }
+@keyframes pill-wiggle { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+.people-done { margin-top: 6px; }
+.people-done[hidden] { display: none; }
+.people-hint { margin: -2px 2px 8px; }
