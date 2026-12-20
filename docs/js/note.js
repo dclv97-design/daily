@@ -211,7 +211,9 @@
     if (T.fields.some((f) => f.type === "people")) {
       const used = new Set();
       (await listOf("meal")).forEach((m) => (m.with || []).forEach((p) => used.add(p)));
-      people = [...new Set([...PEOPLE, ...used])];
+      // 길게 눌러 지운 이름은 목록에서 숨김 (지난 기록은 그대로). 지금 기록에 들어 있는 이름은 보여 줌.
+      const hidden = new Set((await U.store.kvGet("hiddenPeople")) || []);
+      people = [...new Set([...PEOPLE, ...used])].filter((p) => !hidden.has(p) || (e.with || []).includes(p));
     }
 
     const form = h("form", { onsubmit: (ev) => { ev.preventDefault(); save(); } });
@@ -260,28 +262,67 @@
         draw();
         wrap.appendChild(pills);
       } else if (f.type === "people") {
-        const pills = h("div.pills");
+        const pills = h("div.pills.people-pills");
+        const doneBtn = h("button.link-btn.small.people-done", { type: "button", onclick: () => { editing = false; draw(); } }, "완료");
+        let editing = false, ignoreClick = false, timer = null;
+        const setHidden = async (name, hide) => {
+          const s = new Set((await U.store.kvGet("hiddenPeople")) || []);
+          hide ? s.add(name) : s.delete(name);
+          await U.store.kvSet("hiddenPeople", [...s]);
+        };
+        const removePerson = (o) => {
+          people = people.filter((p) => p !== o);
+          e[f.k] = (e[f.k] || []).filter((p) => p !== o);
+          setHidden(o, true);
+          if (!people.some((p) => p !== "혼자")) editing = false;
+          draw();
+        };
+        // 길게 누르기(0.5초) → 편집 모드: 이름마다 빨간 − 버튼
+        const startPress = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            editing = true; ignoreClick = true;
+            if (navigator.vibrate) navigator.vibrate(15);
+            document.addEventListener("pointerup", () => setTimeout(() => (ignoreClick = false), 60), { once: true });
+            draw();
+          }, 500);
+        };
+        const cancelPress = () => clearTimeout(timer);
         const draw = () => {
           pills.innerHTML = "";
+          pills.classList.toggle("editing", editing);
+          doneBtn.hidden = !editing;
           people.forEach((o) => {
             const on = (e[f.k] || []).includes(o);
-            pills.appendChild(h(`button.pill${on ? ".on" : ""}`, {
+            const btn = h(`button.pill${on ? ".on" : ""}`, {
               type: "button",
               onclick: () => {
+                if (ignoreClick) return;
+                if (editing) { editing = false; draw(); return; }
                 let s = new Set(e[f.k] || []);
                 if (o === "혼자") s = s.has(o) ? new Set() : new Set(["혼자"]);
                 else { s.delete("혼자"); s.has(o) ? s.delete(o) : s.add(o); }
                 e[f.k] = [...s];
                 draw();
               },
-            }, o));
+            }, o);
+            btn.addEventListener("pointerdown", startPress);
+            ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, cancelPress));
+            btn.addEventListener("contextmenu", (ev) => ev.preventDefault());
+            const wrapEl = h("span.pill-wrap", btn);
+            if (editing && o !== "혼자") {
+              wrapEl.appendChild(h("button.pill-del", { type: "button", "aria-label": `${o} 삭제`, onclick: (ev) => { ev.stopPropagation(); if (!ignoreClick) removePerson(o); } }, "−"));
+            }
+            pills.appendChild(wrapEl);
           });
         };
         draw();
+        wrap.appendChild(h("p.tiny.muted.people-hint", "이름을 길게 누르면 지울 수 있어요"));
         const custom = h("input.input.grow", { placeholder: "이름 추가" });
         const addCustom = () => {
           const v = custom.value.trim();
           if (!v) return;
+          setHidden(v, false);
           if (!people.includes(v)) people.push(v);
           const s = new Set(e[f.k] || []);
           s.delete("혼자");
@@ -291,7 +332,7 @@
           draw();
         };
         custom.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addCustom(); } });
-        wrap.append(pills, h("div.row", { style: { marginTop: "8px" } }, custom, h("button.btn.ghost.sm", { type: "button", onclick: addCustom }, "추가")));
+        wrap.append(pills, doneBtn, h("div.row", { style: { marginTop: "8px" } }, custom, h("button.btn.ghost.sm", { type: "button", onclick: addCustom }, "추가")));
       } else if (f.type === "keywords") {
         const kw = (e.keywords = (e.keywords || []).concat(["", "", ""]).slice(0, 3));
         wrap.appendChild(h("div.row", kw.map((v, i) => h("input.input.grow", { value: v, oninput: (ev) => (kw[i] = ev.target.value) }))));
