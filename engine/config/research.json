@@ -1,8 +1,8 @@
 {
   "_note": "PC 모드(CLAUDE=off)일 때 Claude Code가 웹 검색으로 직접 작성한 재료 목록. 작성일로부터 3일 동안만 쓰입니다. 정보 제공용이며 투자 권유가 아닙니다.",
-  "date": "2026-12-20",
+  "date": "2026-12-27",
   "candidates": [
-    { "name": "삼성전자", "market": "KR", "symbol": "005930", "catalyst": "CES 2027(1/6~9) 참가, 휴머노이드 로봇 첫 공개 보도", "date": "2027-01-06", "confirmed": true, "risk": "공개 내용이 기대에 못 미치면 행사 후 로봇 테마 차익 실현" },
+    { "name": "삼성전자", "market": "KR", "symbol": "005930", "catalyst": "CES 2027(1/6~9) 참가, 휴머노이드 로봇 첫 공개 보도 · 1월 초 4분기 잠정실적 발표(날짜 미공시)", "date": "2027-01-06", "confirmed": true, "risk": "공개 내용이 기대에 못 미치면 행사 후 로봇 테마 차익 실현" },
     { "name": "LG전자", "market": "KR", "symbol": "066570", "catalyst": "CES 2027 대형 전시관에서 AI 가전·로봇·차세대 TV 공개", "date": "2027-01-06", "confirmed": true, "risk": "매년 참가하는 행사라 새 재료로서 효과가 제한적일 수 있음" },
     { "name": "로보티즈", "market": "KR", "symbol": "108490", "catalyst": "CES 2027 앞두고 로봇 부품주 강세, 증권사 유망 로봇 부품주로 거론", "date": "2027-01-06", "confirmed": false, "risk": "2027년 예상 PER 200배 이상으로 기대가 크게 반영됨, 행사 후 급락 가능" },
     { "name": "삼성바이오로직스", "market": "KR", "symbol": "207940", "catalyst": "JP모건 헬스케어 콘퍼런스 메인 트랙 발표 (1/12)", "date": "2027-01-12", "confirmed": true, "risk": "대형 수주 발표가 없으면 반응이 약할 수 있음" },
